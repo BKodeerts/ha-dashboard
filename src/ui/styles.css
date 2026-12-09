@@ -48,8 +48,6 @@
   --xm-green: oklch(0.6 0.15 150);
   --xm-blue: oklch(0.64 0.13 245);
   --xm-star: oklch(0.8 0.16 85);
-  /* v10 Christmas theme: the header greeting. */
-  --xm-greeting: oklch(0.5 0.17 25);
   --accent-fill: oklch(0.72 0.13 60 / 0.55);
   --accent-star: oklch(0.72 0.13 60 / 0.28);
   /* The Energie tab's solar line — a shade between `--accent` (the fill) and
@@ -278,7 +276,6 @@
   --warn-fg: oklch(0.8 0.12 60);
   --accent-glyph: oklch(0.8 0.12 60);
   --xm-glyph: oklch(0.76 0.13 150);
-  --xm-greeting: oklch(0.76 0.13 25);
   --accent-star: oklch(0.72 0.13 60 / 0.26);
   --accent-line: oklch(0.74 0.13 60);
   --cool-bg: oklch(0.68 0.13 250 / 0.22);
@@ -604,7 +601,7 @@ button {
 .header__date {
   flex: 1 1 auto;
   min-width: 0;
-  /* v10: a row, so the holly and greeting can follow the date in season. */
+  /* v10: a row, so the holly can follow the date in season. */
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1303,7 +1300,7 @@ button {
 /* ── v10: Christmas theme ───────────────────────────────────────────────────
    On while `christmasTree` is configured and it is 1 Dec – 6 Jan (see
    `christmasThemeOn`), which sets `data-festive` on `.app`. Snow falls in two
-   layers, snow lies on the cards and the tab bar, holly in the header and a
+   layers, snow lies on the cards and the tab bar, holly after the date and a
    sparkle on the active tab. Pieces live in `ui/festive.tsx`.
 
    Stacking, bottom to top: header (fixed, z 1) → back snow (z 1, later in
@@ -1458,14 +1455,6 @@ button {
 .holly__shine {
   fill: #fff;
   fill-opacity: 0.7;
-}
-
-.header__greeting {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--xm-greeting);
 }
 
 .tabbar__sparkle {

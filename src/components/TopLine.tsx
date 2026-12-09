@@ -90,12 +90,7 @@ export function TopLine({
         <div className="header__top">
           <span className="header__date mono">
             <span className="header__date-text">{formatFullDate(new Date())}</span>
-            {festive && (
-              <>
-                <Holly />
-                <span className="header__greeting">fijne feestdagen</span>
-              </>
-            )}
+            {festive && <Holly />}
           </span>
 
           <div className="header__buttons">
