@@ -36,6 +36,23 @@ export function toggleInputBoolean(entityId: string, states: HassEntities): Serv
   };
 }
 
+/**
+ * Switches any plain on/off entity — the Christmas tree's plug, whichever
+ * domain it lives in (`switch`, `light`, `input_boolean` all take
+ * `turn_on`/`turn_off`). An explicit on/off rather than `toggle`, so the
+ * optimistic flip and what HA is asked to do can never disagree.
+ */
+export function toggleOnOff(entityId: string, states: HassEntities): ServiceCall {
+  const domain = entityId.split('.')[0] ?? 'switch';
+  const next = states[entityId]?.state === 'on' ? 'off' : 'on';
+  return {
+    domain,
+    service: next === 'on' ? 'turn_on' : 'turn_off',
+    target: { entity_id: entityId },
+    optimistic: [{ entityId, state: next }],
+  };
+}
+
 /** Lights in a room: if any is on, turn them all off; else turn them all on. */
 export function toggleRoomLights(lightIds: string[], states: HassEntities): ServiceCall | null {
   if (lightIds.length === 0) return null;

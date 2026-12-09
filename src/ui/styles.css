@@ -41,6 +41,13 @@
   /* The lit bulb on a tile. A step darker than `--accent`, because it is a
      bare glyph on the card rather than ink on an accent-coloured plate. */
   --accent-glyph: oklch(0.58 0.14 60);
+  /* v9 Christmas tree: the lit tree glyph on a tile, and the garland's bulbs. */
+  --xm-glyph: oklch(0.5 0.13 150);
+  --xm-red: oklch(0.62 0.2 25);
+  --xm-gold: oklch(0.84 0.15 85);
+  --xm-green: oklch(0.6 0.15 150);
+  --xm-blue: oklch(0.64 0.13 245);
+  --xm-star: oklch(0.8 0.16 85);
   --accent-fill: oklch(0.72 0.13 60 / 0.55);
   --accent-star: oklch(0.72 0.13 60 / 0.28);
   /* The Energie tab's solar line — a shade between `--accent` (the fill) and
@@ -268,6 +275,7 @@
   --warn-bg: oklch(0.72 0.13 60 / 0.2);
   --warn-fg: oklch(0.8 0.12 60);
   --accent-glyph: oklch(0.8 0.12 60);
+  --xm-glyph: oklch(0.76 0.13 150);
   --accent-star: oklch(0.72 0.13 60 / 0.26);
   --accent-line: oklch(0.74 0.13 60);
   --cool-bg: oklch(0.68 0.13 250 / 0.22);
@@ -1049,6 +1057,273 @@ button {
 
 .glyph--fan_only {
   color: var(--fan-fg);
+}
+
+/* ── v9: Christmas tree ─────────────────────────────────────────────────────
+   Only ever drawn when `christmasTree` is set in the card YAML (see
+   `ha/christmasTree.ts`). The tile gets a glyph and, while lit, a garland;
+   the room sheet gets `.xmas`, a card that is its own switch.              */
+
+.glyph--tree {
+  color: var(--xm-glyph);
+}
+
+.glyph__tree-star {
+  fill: transparent;
+  transition: fill 0.24s ease;
+}
+
+.glyph--tree .glyph__tree-star {
+  fill: var(--xm-star);
+}
+
+.garland {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.garland__wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  display: block;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
+
+.garland__bulb {
+  position: absolute;
+  width: 5px;
+  height: 7px;
+  margin-left: -2.5px;
+  border-radius: 50% 50% 45% 45%;
+  background: var(--bulb);
+  box-shadow: 0 0 6px var(--bulb);
+  animation: xmTwinkle 1.6s ease-in-out infinite;
+}
+
+.xmas {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 100px;
+  padding: 14px 16px 14px 12px;
+  border-radius: 20px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  background: var(--control);
+  color: var(--text);
+  transition: background 0.24s ease;
+
+  --xm-needles: var(--glyph-idle);
+  --xm-trunk: var(--text-faint);
+  --xm-tinsel: var(--divider);
+  --xm-a: var(--divider);
+  --xm-b: var(--divider);
+  --xm-c: var(--divider);
+  --xm-star-fill: var(--glyph-idle);
+  --xm-id: var(--text-3);
+  --xm-status: var(--text-3);
+  --xm-track: var(--divider);
+  --xm-knob-x: 3px;
+  --xm-knob-star: var(--glyph-idle);
+}
+
+/* Lit: the same in both schemes — it is a pine tree at night either way. */
+.xmas[data-xmas='on'] {
+  background: radial-gradient(
+    120% 140% at 12% 18%,
+    oklch(0.43 0.09 155),
+    oklch(0.27 0.06 165)
+  );
+  color: #fbfaf7;
+
+  --xm-needles: oklch(0.6 0.13 150);
+  --xm-trunk: oklch(0.48 0.07 55);
+  --xm-tinsel: oklch(0.88 0.12 88 / 0.85);
+  --xm-a: oklch(0.64 0.21 25);
+  --xm-b: oklch(0.86 0.15 88);
+  --xm-c: oklch(0.72 0.12 240);
+  --xm-star-fill: oklch(0.86 0.16 88);
+  --xm-id: oklch(0.86 0.05 150);
+  --xm-status: oklch(0.88 0.13 88);
+  --xm-track: repeating-linear-gradient(
+    135deg,
+    oklch(0.58 0.19 25) 0 6px,
+    #fbfaf7 6px 12px
+  );
+  --xm-knob-x: 25px;
+  --xm-knob-star: oklch(0.7 0.15 80);
+}
+
+.xmas[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.xmas__snow {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: xmFall 3.6s linear infinite;
+}
+
+.xmas__tree {
+  position: relative;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 70px;
+  display: block;
+  overflow: visible;
+}
+
+.xmas__needles {
+  fill: var(--xm-needles);
+  transition: fill 0.24s ease;
+}
+
+.xmas__trunk {
+  fill: var(--xm-trunk);
+}
+
+.xmas__tinsel {
+  fill: none;
+  stroke: var(--xm-tinsel);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.xmas__bauble--a {
+  fill: var(--xm-a);
+}
+
+.xmas__bauble--b {
+  fill: var(--xm-b);
+}
+
+.xmas__bauble--c {
+  fill: var(--xm-c);
+}
+
+.xmas__star {
+  fill: var(--xm-star-fill);
+}
+
+.xmas[data-xmas='on'] .xmas__bauble {
+  animation: xmTwinkle 1.4s ease-in-out infinite;
+}
+
+.xmas[data-xmas='on'] .xmas__star {
+  animation: xmGlow 2.4s ease-in-out infinite;
+}
+
+.xmas__names {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.xmas__name {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.xmas__id {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--xm-id);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xmas__status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--xm-status);
+}
+
+.xmas__switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--xm-track);
+  box-shadow: inset 0 0 0 1px rgba(17, 19, 24, 0.1);
+}
+
+.xmas__knob {
+  position: absolute;
+  top: 3px;
+  left: var(--xm-knob-x);
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fbfaf7;
+  color: var(--xm-knob-star);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: left 0.18s ease;
+}
+
+@keyframes xmTwinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.28;
+  }
+}
+
+@keyframes xmFall {
+  0% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(118px);
+    opacity: 0;
+  }
+}
+
+@keyframes xmGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 1.5px oklch(0.88 0.14 90));
+  }
+  50% {
+    filter: drop-shadow(0 0 5px oklch(0.88 0.14 90));
+  }
 }
 
 /* A write is in flight and its result is not known yet (an AC switching on). */
@@ -3491,6 +3766,21 @@ button {
     opacity: 0.45;
   }
 
+  /* v9: the tree keeps its colours, just stops moving — no snow at all. */
+  .xmas__snow {
+    display: none;
+  }
+
+  .garland__bulb,
+  .xmas[data-xmas='on'] .xmas__bauble,
+  .xmas[data-xmas='on'] .xmas__star {
+    animation: none;
+  }
+
+  .xmas,
+  .xmas__needles,
+  .xmas__knob,
+  .glyph__tree-star,
   .lamp__fill,
   .volume__fill,
   .tabbar__item,
