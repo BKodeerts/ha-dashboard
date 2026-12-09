@@ -4,6 +4,7 @@ import { useHass } from '../ha/HassProvider';
 import { formatHumidity, formatTemp } from '../ha/selectors';
 import { toggleClimate, toggleOnOff, toggleRoomLights } from '../ha/services';
 import type { Room } from '../ha/types';
+import { SnowCap, useFestive } from '../ui/festive';
 import { HaIcon } from '../ui/HaIcon';
 import { Icon } from '../ui/Icon';
 import { HVAC_ICONS, ICONS } from '../ui/icons';
@@ -243,8 +244,18 @@ function Garland() {
   );
 }
 
-export function RoomTile({ room, onOpen }: { room: Room; onOpen(): void }) {
+export function RoomTile({
+  room,
+  onOpen,
+  capIndex = 0,
+}: {
+  room: Room;
+  onOpen(): void;
+  /** Position in the grid — picks this tile's snow layer, so neighbours differ. */
+  capIndex?: number;
+}) {
   const { entities, call, pending, config } = useHass();
+  const festive = useFestive();
   const tree = christmasTreeFor(room, config, entities);
 
   const glyphs = stateGlyphs(
@@ -261,7 +272,7 @@ export function RoomTile({ room, onOpen }: { room: Room; onOpen(): void }) {
     },
   );
 
-  return (
+  const tile = (
     <div className="tile">
       <span className="tile__spine" style={{ background: room.tint }} />
       <HaIcon icon={room.icon} className="tile__glyph-bg" color={room.tint} />
@@ -297,6 +308,17 @@ export function RoomTile({ room, onOpen }: { room: Room; onOpen(): void }) {
           <span className="tile__hum">{formatHumidity(room.humidity)}</span>
         </div>
       </div>
+    </div>
+  );
+
+  // The tile clips its own corners (and the watermark), so the snow that
+  // overhangs its top edge sits on a wrapper instead. Only while festive: the
+  // rest of the year the tile is the grid item, exactly as before.
+  if (!festive) return tile;
+  return (
+    <div className="snow-slot">
+      <SnowCap index={capIndex} />
+      {tile}
     </div>
   );
 }

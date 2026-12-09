@@ -12,6 +12,7 @@ import { fetchHourlyEnergy, solarRatios, type SolarRatios } from '../../ha/energ
 import { fetchDayBuckets } from '../../ha/history';
 import { formatNumber, formatWatts, type PowerInfo, type PowerLoad } from '../../ha/selectors';
 import { fetchSolarForecast } from '../../ha/solarForecast';
+import { SnowCap, useFestive } from '../../ui/festive';
 import { useLongPress } from '../../ui/useLongPress';
 
 /**
@@ -229,9 +230,11 @@ function SolarNowCard({
 
   const solarLongPress = useLongPress({ entityId: solarEntity });
   const consumptionLongPress = useLongPress({ entityId: consumptionEntity });
+  const festive = useFestive();
 
   return (
     <div className="solar-now">
+      {festive && <SnowCap index={6} />}
       <div className="solar-now__head">
         <div
           onPointerDown={solarLongPress.onPointerDown}
@@ -351,9 +354,11 @@ function DeviceTrendCard({
   const pick = selected ? lines.find((line) => line.entityId === selected) : undefined;
   // The picked line is drawn last so it sits on top of the others.
   const ordered = pick ? [...lines.filter((line) => line !== pick), pick] : lines;
+  const festive = useFestive();
 
   return (
     <div className="device-trend">
+      {festive && <SnowCap index={7} />}
       <div className="device-trend__head mono">
         <span className="device-trend__label">Vandaag per apparaat</span>
         {pick ? (

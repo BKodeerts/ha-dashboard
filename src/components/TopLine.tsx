@@ -2,6 +2,7 @@ import type { OpeningsSummary } from '../ha/selectors';
 import { formatFullDate, formatNumber, formatTemp, isNumber, type AlarmInfo, type PersonInfo, type WeatherInfo } from '../ha/selectors';
 import type { ForecastEntry } from '../ha/types';
 import type { Tab } from './TabBar';
+import { Holly, useFestive } from '../ui/festive';
 import { Icon } from '../ui/Icon';
 import { weatherIcon } from '../ui/icons';
 import { useLongPress } from '../ui/useLongPress';
@@ -76,6 +77,7 @@ export function TopLine({
     onClick: () => account?.entityId && onOpenPerson(account.entityId),
   });
 
+  const festive = useFestive();
   const onHome = tab === 'home';
   // The section row is shared screen furniture; v7 gives every view its own
   // label there.
@@ -86,7 +88,15 @@ export function TopLine({
     <div className="header">
       <div className="header__column">
         <div className="header__top">
-          <span className="header__date mono">{formatFullDate(new Date())}</span>
+          <span className="header__date mono">
+            <span className="header__date-text">{formatFullDate(new Date())}</span>
+            {festive && (
+              <>
+                <Holly />
+                <span className="header__greeting">fijne feestdagen</span>
+              </>
+            )}
+          </span>
 
           <div className="header__buttons">
             <AlarmChip alarm={alarm} open={alarmPickerOpen} onOpenChange={onAlarmPickerChange} />

@@ -38,3 +38,28 @@ export function christmasTreeFor(
   const available = state.state !== 'unavailable' && state.state !== 'unknown';
   return { entityId, on: available && state.state === 'on', available };
 }
+
+/**
+ * The festive season: 1 December up to and including 6 January (Driekoningen).
+ * Fixed rather than configurable — the theme is meant to look after itself.
+ */
+export function inChristmasSeason(date: Date): boolean {
+  const month = date.getMonth();
+  return month === 11 || (month === 0 && date.getDate() <= 6);
+}
+
+/**
+ * Whether the dashboard dresses up for Christmas — v10. Two conditions, both
+ * needed: a tree configured in the card YAML (and known to HA), and the date
+ * inside the season. Forget to take `christmasTree` out in January and the
+ * snow still stops on the 7th; take it out early and it stops right away.
+ */
+export function christmasThemeOn(
+  config: DashboardConfig,
+  states: HassEntities,
+  date: Date,
+): boolean {
+  const entityId =
+    typeof config.christmasTree?.entity === 'string' ? config.christmasTree.entity.trim() : '';
+  return entityId !== '' && states[entityId] !== undefined && inChristmasSeason(date);
+}
