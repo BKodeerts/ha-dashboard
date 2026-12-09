@@ -532,7 +532,6 @@ needed). While it is on:
 - snow lies on top of every room tile, both Energie cards, each Netwerk card and the tab bar — four
   shapes, mirrored and inset differently per card so a screenful never repeats; the tab bar always
   gets the same unbroken drift;
-- a holly sprig follows the date in the header;
 - a small gold sparkle twinkles on the active tab.
 
 Instellingen and the sheets stay plain. With `prefers-reduced-motion` nothing falls or twinkles; the

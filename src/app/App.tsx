@@ -117,7 +117,7 @@ export function App() {
   );
   const persons = useMemo(() => personEntities(entities), [entities]);
   const forecast = useForecast(weather.entityId);
-  // v10: snow and holly while a tree is configured *and* it is the season.
+  // v10: snow while a tree is configured *and* it is the season.
   // `minute` re-renders this once a minute, so the theme switches itself off
   // on 7 January without a reload.
   const festive = useMemo(

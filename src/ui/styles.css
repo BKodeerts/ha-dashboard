@@ -600,11 +600,6 @@ button {
 
 .header__date {
   flex: 1 1 auto;
-  min-width: 0;
-  /* v10: a row, so the holly can follow the date in season. */
-  display: flex;
-  align-items: center;
-  gap: 8px;
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1300,8 +1295,8 @@ button {
 /* ── v10: Christmas theme ───────────────────────────────────────────────────
    On while `christmasTree` is configured and it is 1 Dec – 6 Jan (see
    `christmasThemeOn`), which sets `data-festive` on `.app`. Snow falls in two
-   layers, snow lies on the cards and the tab bar, holly after the date and a
-   sparkle on the active tab. Pieces live in `ui/festive.tsx`.
+   layers, snow lies on the cards and the tab bar, and a sparkle twinkles on
+   the active tab. Pieces live in `ui/festive.tsx`.
 
    Stacking, bottom to top: header (fixed, z 1) → back snow (z 1, later in
    the DOM) → the view's scroller (z 1, later still) → front snow (z 2) →
@@ -1422,39 +1417,6 @@ button {
    would clip the overhang; the other views open with a title or padding. */
 .app[data-festive] .view--energy {
   padding-top: 12px;
-}
-
-.header__date-text {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.holly {
-  flex: 0 0 auto;
-  width: 20px;
-  height: 16px;
-  display: block;
-}
-
-.holly__leaf {
-  fill: oklch(0.5 0.12 150);
-}
-
-.holly__leaf--light {
-  fill: oklch(0.56 0.13 145);
-}
-
-.holly__berry {
-  fill: oklch(0.58 0.2 25);
-}
-
-.holly__berry--deep {
-  fill: oklch(0.54 0.19 25);
-}
-
-.holly__shine {
-  fill: #fff;
-  fill-opacity: 0.7;
 }
 
 .tabbar__sparkle {

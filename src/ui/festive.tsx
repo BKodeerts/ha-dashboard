@@ -141,27 +141,6 @@ export function Snowfall({ layer }: { layer: 'back' | 'front' }) {
   );
 }
 
-/** The header's holly sprig: two leaves, three berries. */
-export function Holly() {
-  return (
-    <svg className="holly" viewBox="0 0 20 16" aria-hidden="true" focusable="false">
-      <path
-        className="holly__leaf"
-        d="M9.4 9.2 C6.6 9.4 4.6 7.2 1.8 8.2 C3 6.2 1.9 4.2 2.7 2.8 C4.8 3.9 6 3 7.2 1.8 C7.3 4 9.3 5.2 9.4 9.2 Z"
-      />
-      <path
-        className="holly__leaf holly__leaf--light"
-        d="M10.6 9.2 C13.4 9.4 15.4 7.2 18.2 8.2 C17 6.2 18.1 4.2 17.3 2.8 C15.2 3.9 14 3 12.8 1.8 C12.7 4 10.7 5.2 10.6 9.2 Z"
-      />
-      <circle className="holly__berry" cx="8.4" cy="10.6" r="2.1" />
-      <circle className="holly__berry" cx="11.7" cy="10.6" r="2.1" />
-      <circle className="holly__berry holly__berry--deep" cx="10" cy="13.2" r="2.1" />
-      <circle className="holly__shine" cx="7.8" cy="10" r="0.6" />
-      <circle className="holly__shine" cx="11.1" cy="10" r="0.6" />
-    </svg>
-  );
-}
-
 /** The four-point sparkle on the active tab. */
 export function Sparkle() {
   return (
