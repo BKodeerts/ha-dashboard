@@ -1292,6 +1292,145 @@ button {
   transition: left 0.18s ease;
 }
 
+/* ── v10: Christmas theme ───────────────────────────────────────────────────
+   On while `christmasTree` is configured and it is 1 Dec – 6 Jan (see
+   `christmasThemeOn`), which sets `data-festive` on `.app`. Snow falls in two
+   layers, snow lies on the cards and the tab bar, and a sparkle twinkles on
+   the active tab. Pieces live in `ui/festive.tsx`.
+
+   Stacking, bottom to top: header (fixed, z 1) → back snow (z 1, later in
+   the DOM) → the view's scroller (z 1, later still) → front snow (z 2) →
+   sheets (z 2, later) → tab bar (z 3). So the small flakes fall over the
+   header but behind the cards, and the big soft ones cross in front of the
+   cards but never over a sheet or the bar.                                 */
+
+.app[data-festive] .room-grid-area,
+.app[data-festive] .view {
+  position: relative;
+  z-index: 1;
+}
+
+.snowfall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowfall--back {
+  z-index: 1;
+}
+
+.snowfall--front {
+  z-index: 2;
+}
+
+/* White with a cool edge: a pale flake on its own vanishes against the beige
+   page, and the edge is what makes it read. */
+.snowfall__flake {
+  position: absolute;
+  top: -24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(90, 108, 138, 0.16),
+    0 1px 3px rgba(60, 72, 96, 0.28);
+  opacity: 0.95;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.snowfall--front .snowfall__flake {
+  box-shadow: 0 0 6px rgba(90, 108, 138, 0.25);
+}
+
+@keyframes snowDriftL {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-14px, 55vh);
+  }
+  100% {
+    transform: translate(6px, 110vh);
+  }
+}
+
+@keyframes snowDriftR {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(14px, 55vh);
+  }
+  100% {
+    transform: translate(-6px, 110vh);
+  }
+}
+
+/* Snow lying on a card: overhangs the top edge by 7px, drips over the front. */
+.snow-cap {
+  position: absolute;
+  z-index: 3;
+  top: -7px;
+  height: 16px;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.2px rgba(60, 72, 96, 0.22));
+}
+
+.snow-cap path {
+  fill: #fff;
+}
+
+/* Cards that clip their corners can't carry their own overhang; this wrapper
+   takes their place in the grid (or the Netwerk columns) and carries it. */
+.snow-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.snow-slot > .tile {
+  flex: 1 1 auto;
+}
+
+.snow-slot--stale {
+  margin-bottom: 12px;
+  break-inside: avoid;
+}
+
+.snow-slot--stale > .stale__area {
+  margin-bottom: 0;
+}
+
+.app[data-festive] .solar-now,
+.app[data-festive] .device-trend,
+.app[data-festive] .tabbar__inner {
+  position: relative;
+}
+
+/* The Energie view starts with a card at the very top of its scroller, which
+   would clip the overhang; the other views open with a title or padding. */
+.app[data-festive] .view--energy {
+  padding-top: 12px;
+}
+
+.tabbar__sparkle {
+  position: absolute;
+  top: 7px;
+  left: calc(50% - 23px);
+  width: 11px;
+  height: 11px;
+  display: block;
+  fill: oklch(0.74 0.16 80);
+  pointer-events: none;
+  animation: xmTwinkle 1.8s ease-in-out infinite;
+}
+
 @keyframes xmTwinkle {
   0%,
   100% {
@@ -3766,9 +3905,15 @@ button {
     opacity: 0.45;
   }
 
-  /* v9: the tree keeps its colours, just stops moving — no snow at all. */
-  .xmas__snow {
+  /* v9: the tree keeps its colours, just stops moving — no snow at all.
+     v10: the same for the theme — the snow on the cards stays, nothing falls. */
+  .xmas__snow,
+  .snowfall {
     display: none;
+  }
+
+  .tabbar__sparkle {
+    animation: none;
   }
 
   .garland__bulb,

@@ -11,6 +11,7 @@ import { WeatherSheet } from '../components/sheets/WeatherSheet';
 import { EnergyView } from '../components/views/EnergyView';
 import { NetworkView } from '../components/views/NetworkView';
 import { SettingsView } from '../components/views/SettingsView';
+import { christmasThemeOn } from '../ha/christmasTree';
 import { useHass } from '../ha/HassProvider';
 import { useForecast } from '../ha/useForecast';
 import {
@@ -24,6 +25,7 @@ import {
 } from '../ha/selectors';
 import { collectStale, DISCONNECTED_SENSOR } from '../ha/stale';
 import { useSilentSince } from '../ha/useSilentSince';
+import { FestiveContext, Snowfall } from '../ui/festive';
 import { useScheme, useThemeAttribute } from '../ui/theme';
 import { LayoutContext, layoutFor, useElementWidth } from './layout';
 
@@ -115,6 +117,13 @@ export function App() {
   );
   const persons = useMemo(() => personEntities(entities), [entities]);
   const forecast = useForecast(weather.entityId);
+  // v10: snow while a tree is configured *and* it is the season.
+  // `minute` re-renders this once a minute, so the theme switches itself off
+  // on 7 January without a reload.
+  const festive = useMemo(
+    () => christmasThemeOn(config, entities, new Date(minute)),
+    [config, entities, minute],
+  );
 
   const closeSheet = useCallback(() => setSheet(null), []);
 
@@ -147,6 +156,7 @@ export function App() {
 
   return (
     <LayoutContext.Provider value={layout}>
+      <FestiveContext.Provider value={festive}>
       <div
         className="app"
         ref={rootRef}
@@ -155,6 +165,7 @@ export function App() {
         data-cols={layout.cols}
         data-split={layout.split ? '' : undefined}
         data-wide={layout.wide ? '' : undefined}
+        data-festive={festive ? '' : undefined}
       >
         {status !== 'connected' && (
           <div className="banner">
@@ -177,6 +188,9 @@ export function App() {
             onOpenOpenings={() => setSheet({ kind: 'openings' })}
           />
 
+          {/* Between the header and the view: over the one, under the other. */}
+          {festive && <Snowfall layer="back" />}
+
           {tab === 'home' ? (
             <RoomGrid
               rooms={rooms}
@@ -191,6 +205,8 @@ export function App() {
           ) : (
             <SettingsView rooms={rooms} persons={persons} me={me} />
           )}
+
+          {festive && <Snowfall layer="front" />}
         </div>
 
         <TabBar
@@ -210,6 +226,7 @@ export function App() {
           <PresenceSheet entityId={sheet.id} onClose={closeSheet} />
         )}
       </div>
+      </FestiveContext.Provider>
     </LayoutContext.Provider>
   );
 }

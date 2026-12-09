@@ -1,3 +1,4 @@
+import { SnowCap, Sparkle, useFestive } from '../ui/festive';
 import { Icon } from '../ui/Icon';
 import type { IconName } from '../ui/icons';
 
@@ -31,6 +32,7 @@ export function TabBar({
   state: TabBarState;
   onSelect(tab: Tab): void;
 }) {
+  const festive = useFestive();
   const exporting = state.net !== undefined && state.net > 0;
   const importing = state.net !== undefined && state.net < 0;
 
@@ -58,6 +60,7 @@ export function TabBar({
   return (
     <nav className="tabbar">
       <div className="tabbar__inner">
+        {festive && <SnowCap bar />}
         {tabs.map((tab) => {
           const current = active === tab.id;
           return (
@@ -77,6 +80,7 @@ export function TabBar({
             >
               <Icon name={tab.icon} size={24} />
               {tab.dot && <span className="tabbar__dot" />}
+              {festive && current && <Sparkle />}
             </button>
           );
         })}

@@ -10,6 +10,7 @@ import {
   type StaleDevice,
 } from '../../ha/stale';
 import { Icon } from '../../ui/Icon';
+import { SnowCap, useFestive } from '../../ui/festive';
 import { useLongPress } from '../../ui/useLongPress';
 
 interface AreaGroup {
@@ -142,6 +143,7 @@ function StaleRow({ device }: { device: StaleDevice }) {
 export function NetworkView({ stale }: { stale: StaleDevice[] }) {
   const { config } = useHass();
   const groups = groupByArea(stale, config.areaTint);
+  const festive = useFestive();
 
   return (
     <div className="view">
@@ -157,7 +159,8 @@ export function NetworkView({ stale }: { stale: StaleDevice[] }) {
       {stale.length > 0 && (
         <>
           <div className="stale">
-            {groups.map((group) => (
+            {groups.map((group, index) => {
+              const card = (
               <section className="stale__area" key={group.key}>
                 <span
                   className="stale__spine"
@@ -175,7 +178,18 @@ export function NetworkView({ stale }: { stale: StaleDevice[] }) {
                   <StaleRow key={device.key} device={device} />
                 ))}
               </section>
-            ))}
+              );
+              // The card clips its spine's corners, so the snow sits on a
+              // wrapper that carries the card's place in the columns instead.
+              return festive ? (
+                <div className="snow-slot snow-slot--stale" key={group.key}>
+                  <SnowCap index={index + 9} />
+                  {card}
+                </div>
+              ) : (
+                card
+              );
+            })}
           </div>
 
           <div className="stale__foot">amber = meer dan 48 u stil, of batterij onder 15%</div>

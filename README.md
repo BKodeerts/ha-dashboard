@@ -522,6 +522,21 @@ hold for more-info) and, while it is on, a twinkling garland along its top edge;
 be tapped. Take the key out after the holidays and both disappear. With `prefers-reduced-motion` the
 snow and twinkling stop; the colours still show it is on.
 
+**The rest of the dashboard dresses up too (v10)** — but only while `christmasTree` is set *and* the
+date is between **1 December and 6 January**. Either condition ending switches it off: take the key
+out and it goes at once; forget to, and it still goes on 7 January (checked once a minute, no reload
+needed). While it is on:
+
+- snow falls in two layers — small flakes over the header and behind the cards, a few big soft ones
+  in front of the cards (never over the tab bar or a sheet, never in the way of a tap);
+- snow lies on top of every room tile, both Energie cards, each Netwerk card and the tab bar — four
+  shapes, mirrored and inset differently per card so a screenful never repeats; the tab bar always
+  gets the same unbroken drift;
+- a small gold sparkle twinkles on the active tab.
+
+Instellingen and the sheets stay plain. With `prefers-reduced-motion` nothing falls or twinkles; the
+snow on the cards stays.
+
 To read or write your stored layer directly, use **Developer Tools → the websocket API** rather than
 the browser console — the blob lives on the server now, under the key `ha-dashboard`:
 

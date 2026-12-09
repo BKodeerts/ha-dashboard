@@ -63,8 +63,13 @@ export function RoomGrid({
     // genuinely move.
     <div className={`room-grid-area scroll${showOther ? ' room-grid-area--open' : ''}`}>
       <div className="room-grid" style={maxHeight === undefined ? undefined : { maxHeight }}>
-        {shown.map((room) => (
-          <RoomTile key={room.id} room={room} onOpen={() => onOpenRoom(room.id)} />
+        {shown.map((room, index) => (
+          <RoomTile
+            key={room.id}
+            room={room}
+            capIndex={index}
+            onOpen={() => onOpenRoom(room.id)}
+          />
         ))}
 
         {hasFold && (
