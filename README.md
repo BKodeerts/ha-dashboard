@@ -472,6 +472,8 @@ Everything that is left blank is derived from the state machine on first run:
 | `power.devices` | `(string \| {entityId, name?})[]` | Curates the *trend chart* only — Settings → Dashboards → Energy's "Individual devices", read live over `energy/get_prefs`, sorted by current draw. Set explicitly, the chart shows exactly that list in that order, at every wattage; `name` overrides the entity's own friendly name. Doesn't affect "apparaten nu" — that always reads the full HA list |
 | `power.minWatts` | `number` | `0` — loads reading under this many watts (or reading exactly 0) drop off "Apparaten nu"; the trend chart ignores it |
 | `mediaPresets` | `Record<playerId, {name, media_content_id, media_content_type}[]>` | none — the preset row is hidden |
+| `christmasTree.entity` | `string` | none — no tree anywhere. The plug the tree's lights hang off: any on/off entity (`switch.*`, `light.*`, `input_boolean.*`). Hidden too when HA doesn't know the entity |
+| `christmasTree.area` | `string` | `living` — area id (or area name) of the room the tree stands in |
 
 The keys the in-app settings view does not expose — power, media presets, and media per
 kamer — are household-wide, and are set on the card itself. Media presets, `power.devices`,
@@ -500,6 +502,25 @@ mediaPresets:
       media_content_type: music
       media_content_id: https://…/klara.mp3
 ```
+
+### The Christmas tree (v9)
+
+[`design_handoff_ha_dashboard_v9/`](design_handoff_ha_dashboard_v9/) adds a seasonal toggle for a
+string of lights in a smart plug. It is **YAML only** — which spare plug the tree is in this year is a
+household fact, so there is no settings UI for it:
+
+```yaml
+type: custom:ha-dashboard-panel
+christmasTree:
+  entity: switch.stekker_2   # whichever plug the tree is in
+  area: living               # optional, defaults to living
+```
+
+With that set, the room's tile gets a tree glyph right under the light bulb (tap to switch the plug,
+hold for more-info) and, while it is on, a twinkling garland along its top edge; the room card gets a
+**Kerstboom** card under the lamps that is its own switch. An `unavailable` plug is drawn off and can't
+be tapped. Take the key out after the holidays and both disappear. With `prefers-reduced-motion` the
+snow and twinkling stop; the colours still show it is on.
 
 To read or write your stored layer directly, use **Developer Tools → the websocket API** rather than
 the browser console — the blob lives on the server now, under the key `ha-dashboard`:

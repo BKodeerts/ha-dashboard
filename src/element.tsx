@@ -6,7 +6,7 @@ import type { ConfigLayer, LovelaceCardConfig } from './config/config';
 import './editor';
 import { panelBackend, readSnapshot, standaloneBackend } from './ha/backend';
 import { HassProvider } from './ha/HassProvider';
-import { mockBackend } from './ha/mock';
+import { MOCK_CARD_CONFIG, mockBackend } from './ha/mock';
 import type { HaBackend, HomeAssistant } from './ha/types';
 import { Icon } from './ui/Icon';
 import fontFaces from './ui/fonts.css?inline';
@@ -343,7 +343,9 @@ export class HaDashboardPanel extends HTMLElement {
       <HassProvider
         backend={backend}
         initialEntities={readSnapshot() ?? undefined}
-        yamlConfig={this.#panelConfig}
+        yamlConfig={
+          this.#panelConfig ?? (this.#mode() === 'mock' ? MOCK_CARD_CONFIG : undefined)
+        }
       >
         <App />
       </HassProvider>,

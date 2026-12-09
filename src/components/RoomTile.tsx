@@ -1,10 +1,12 @@
+import type { ReactNode } from 'react';
+import { christmasTreeFor, type ChristmasTree } from '../ha/christmasTree';
 import { useHass } from '../ha/HassProvider';
 import { formatHumidity, formatTemp } from '../ha/selectors';
-import { toggleClimate, toggleRoomLights } from '../ha/services';
+import { toggleClimate, toggleOnOff, toggleRoomLights } from '../ha/services';
 import type { Room } from '../ha/types';
 import { HaIcon } from '../ui/HaIcon';
 import { Icon } from '../ui/Icon';
-import { HVAC_ICONS } from '../ui/icons';
+import { HVAC_ICONS, ICONS } from '../ui/icons';
 import type { IconName } from '../ui/icons';
 import { useLongPress } from '../ui/useLongPress';
 
@@ -22,11 +24,16 @@ interface StateGlyph {
   entityId?: string;
   /** A tap is in flight and its result is not on screen yet — the glyph pulses. */
   busy?: boolean;
+  /** Drawn in place of the plain `icon` — the tree's star needs a second colour. */
+  face?: ReactNode;
 }
 
 /**
  * The tile's icon column, in the v4 priority order: **light › radio › open
- * window › AC**, three at a time.
+ * window › AC**, three at a time. v9 slots the Christmas tree in right after
+ * the light, in the one room that has it: it is the other thing in that room
+ * you switch by hand every evening. In a room with a radio that pushes the
+ * window glyph out — the header's "N ramen open" chip still says so.
  *
  * Anything past the third lives in the room card. In a room with a radio *and*
  * an open window that drops the AC glyph — accepted: the exceptions matter
@@ -47,6 +54,8 @@ function stateGlyphs(
   onToggleLights: () => void,
   onToggleClimate: (entityId: string) => void,
   pending: ReadonlySet<string>,
+  tree: ChristmasTree | undefined,
+  onToggleTree: () => void,
 ): StateGlyph[] {
   const glyphs: StateGlyph[] = [];
 
@@ -64,6 +73,20 @@ function stateGlyphs(
       }`,
       onTap: onToggleLights,
       on: room.lightsOn,
+    });
+  }
+
+  if (tree) {
+    glyphs.push({
+      key: 'tree',
+      icon: 'pineTree',
+      tone: tree.on ? 'glyph--tree' : '',
+      label: tree.available ? `Kerstboom ${tree.on ? 'uit' : 'aan'}` : 'Kerstboom niet bereikbaar',
+      // An unreachable plug is shown, but read-only: a tap opens the room card.
+      onTap: tree.available ? onToggleTree : undefined,
+      on: tree.on,
+      entityId: tree.entityId,
+      face: <TreeFace />,
     });
   }
 
@@ -112,7 +135,7 @@ function stateGlyphs(
  * for it; a short tap still does whatever the glyph already did.
  */
 function GlyphView({ glyph, onOpenRoom }: { glyph: StateGlyph; onOpenRoom(): void }) {
-  const face = <Icon name={glyph.icon} size={16} />;
+  const face = glyph.face ?? <Icon name={glyph.icon} size={16} />;
   const className = `glyph${glyph.tone ? ` ${glyph.tone}` : ''}${glyph.busy ? ' glyph--busy' : ''}`;
 
   const longPress = useLongPress({
@@ -162,8 +185,67 @@ function GlyphView({ glyph, onOpenRoom }: { glyph: StateGlyph; onOpenRoom(): voi
   );
 }
 
+/** The tree glyph: `mdiPineTree` plus a star on top that only lights with the tree. */
+function TreeFace() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="glyph__tree"
+      style={{ width: 16, height: 16, display: 'block', overflow: 'visible' }}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={ICONS.pineTree} fill="currentColor" />
+      <circle className="glyph__tree-star" cx="12" cy="3" r="2.4" />
+    </svg>
+  );
+}
+
+/**
+ * Fairy lights along the top of the tree's tile while it is on — v9. A wire
+ * scalloped across the tile (non-scaling stroke, so it stays 1px at any width)
+ * with seven bulbs hanging at its peaks and dips. Decoration only.
+ */
+const GARLAND_BULBS: { left: string; top: number; color: string; delay: string }[] = [
+  { left: '12.5%', top: 7, color: 'var(--xm-red)', delay: '0s' },
+  { left: '25%', top: 2, color: 'var(--xm-gold)', delay: '0.5s' },
+  { left: '37.5%', top: 7, color: 'var(--xm-green)', delay: '1s' },
+  { left: '50%', top: 2, color: 'var(--xm-blue)', delay: '0.25s' },
+  { left: '62.5%', top: 7, color: 'var(--xm-red)', delay: '0.75s' },
+  { left: '75%', top: 2, color: 'var(--xm-gold)', delay: '1.25s' },
+  { left: '87.5%', top: 7, color: 'var(--xm-green)', delay: '0.4s' },
+];
+
+function Garland() {
+  return (
+    <div className="garland" aria-hidden="true">
+      <svg className="garland__wire" viewBox="0 0 200 12" preserveAspectRatio="none">
+        <path
+          d="M0 2 Q25 12 50 2 Q75 12 100 2 Q125 12 150 2 Q175 12 200 2"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      {GARLAND_BULBS.map((bulb) => (
+        <span
+          key={bulb.left}
+          className="garland__bulb"
+          style={
+            {
+              left: bulb.left,
+              top: bulb.top,
+              '--bulb': bulb.color,
+              animationDelay: bulb.delay,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
 export function RoomTile({ room, onOpen }: { room: Room; onOpen(): void }) {
-  const { entities, call, pending } = useHass();
+  const { entities, call, pending, config } = useHass();
+  const tree = christmasTreeFor(room, config, entities);
 
   const glyphs = stateGlyphs(
     room,
@@ -173,12 +255,17 @@ export function RoomTile({ room, onOpen }: { room: Room; onOpen(): void }) {
       if (!pending.has(entityId)) void call(toggleClimate(entityId, entities));
     },
     pending,
+    tree,
+    () => {
+      if (tree) void call(toggleOnOff(tree.entityId, entities));
+    },
   );
 
   return (
     <div className="tile">
       <span className="tile__spine" style={{ background: room.tint }} />
       <HaIcon icon={room.icon} className="tile__glyph-bg" color={room.tint} />
+      {tree?.on && <Garland />}
 
       {/* v7: a column pinned to the top-right corner, out of the flex flow, so
           three glyphs can never push the tile taller or clip at its bottom

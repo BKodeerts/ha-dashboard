@@ -64,6 +64,14 @@ export interface DashboardConfig {
    */
   kioskEntity?: string;
   /**
+   * v9: the Christmas tree — a string of lights in a plain on/off smart plug,
+   * and the area it stands in. Card YAML only, on purpose: which spare plug
+   * the tree hangs off this year is a household fact, not a per-account
+   * preference, so there is no settings UI for it. Absent, empty, or naming
+   * an entity HA doesn't have: nothing is shown. See `ha/christmasTree.ts`.
+   */
+  christmasTree?: ChristmasTreeConfig;
+  /**
    * Media player per area id, overriding the auto-pick (the first
    * `media_player.*` the area's registry happens to list — a TV can easily
    * beat a Sonos this way). Household-wide: set from the card's visual editor
@@ -123,6 +131,13 @@ export interface DashboardConfig {
    * does — means 100: the whole range, same as today.
    */
   mediaMaxVolume: Record<string, number | undefined>;
+}
+
+export interface ChristmasTreeConfig {
+  /** The plug the tree is in: any on/off entity — `switch.*`, `light.*`, `input_boolean.*`. */
+  entity?: string;
+  /** Area id (or area name) of the room the tree stands in. Defaults to `living`. */
+  area?: string;
 }
 
 export interface MediaPreset {

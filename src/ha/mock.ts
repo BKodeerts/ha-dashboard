@@ -1,3 +1,4 @@
+import type { ConfigLayer } from '../config/config';
 import type {
   AreaRegistryEntry,
   DeviceRegistryEntry,
@@ -445,6 +446,8 @@ function buildStates(globals: MockGlobals): HassEntities {
   // between in its radio list. `user_id` on Bart is what makes him the
   // logged-in account — see MOCK_USER and `currentPerson`.
   add(entity('input_boolean.kiosk_mode', 'off', { friendly_name: 'Kiosk mode' }));
+  // v9: a spare smart plug with the tree's lights in it — see MOCK_CARD_CONFIG.
+  add(entity('switch.stekker_2', 'on', { friendly_name: 'Stekker 2' }));
   add(entity('person.bart', 'home', { friendly_name: 'Bart', user_id: MOCK_USER.id }, 45));
   add(entity('person.leen', globals.person, { friendly_name: 'Leen' }, 60));
   add(entity('person.nora', 'not_home', { friendly_name: 'Nora' }, 120));
@@ -948,3 +951,12 @@ export function mockBackend(): HaBackend {
     },
   };
 }
+
+/**
+ * What a mock run gets as its card YAML, standing in for the
+ * `type: custom:ha-dashboard-panel` card's own keys. Only what is needed to
+ * show a YAML-only feature in the mock at all — v9's Christmas tree.
+ */
+export const MOCK_CARD_CONFIG: ConfigLayer = {
+  christmasTree: { entity: 'switch.stekker_2', area: 'living' },
+};

@@ -28,6 +28,8 @@ import { Icon } from '../../ui/Icon';
 import { HVAC_ICONS, HVAC_ROW_LABELS, hvacLabel } from '../../ui/icons';
 import { useLongPress } from '../../ui/useLongPress';
 import { Sheet, SheetClose } from '../Sheet';
+import { ChristmasTreeCard } from '../ChristmasTreeCard';
+import { christmasTreeFor } from '../../ha/christmasTree';
 
 /** A pointer that never travelled this far is a tap, not a drag. */
 const TAP_SLOP_PX = 6;
@@ -582,6 +584,8 @@ function MediaRow({ media }: { media: RoomMedia }) {
  * only chart in here is the room's own temperature line.
  */
 export function RoomSheet({ room, onClose }: { room: Room; onClose(): void }) {
+  const { config, entities } = useHass();
+  const tree = christmasTreeFor(room, config, entities);
   const reading = [
     room.temperature === undefined ? undefined : formatTemp(room.temperature, 1),
     room.humidity === undefined ? undefined : formatHumidity(room.humidity),
@@ -611,6 +615,9 @@ export function RoomSheet({ room, onClose }: { room: Room; onClose(): void }) {
           ))}
         </div>
       )}
+
+      {/* v9: right under the lamps — it is one more light in the room. */}
+      {tree && <ChristmasTreeCard tree={tree} />}
 
       {room.climate && <ClimateRow climate={room.climate} />}
       {room.media && <MediaRow media={room.media} />}
