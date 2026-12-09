@@ -111,6 +111,8 @@ export interface RoomEntities {
   motion: string[];
   smoke: string[];
   cameras: string[];
+  /** Every `switch.*` in the area — only read to find the Christmas-tree plug. */
+  switches: string[];
 }
 
 /**
@@ -184,6 +186,15 @@ export interface Room {
    * so a room with sensors and a room without look the same when shut.
    */
   openingOpen: boolean;
+  /** The room's Christmas-tree plug, when it has one — see `pickChristmasTree`. */
+  tree?: RoomTree;
+}
+
+/** A plug (or any on/off entity) the tile shows as a festive tree toggle. */
+export interface RoomTree {
+  entityId: string;
+  name: string;
+  on: boolean;
 }
 
 export interface Opening {

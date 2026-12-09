@@ -1061,6 +1061,73 @@ button {
   color: var(--text-2);
 }
 
+/*
+ * The Christmas-tree plug (see `TreeButton` in RoomTile.tsx): pinned in front
+ * of the room name, outside the capped glyph column. The 8px padding is the
+ * same hit-area rule as `.glyph`; top/left centre the 20px tree on the name's
+ * line, at the body's own 18px inset.
+ */
+.tile__tree {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  padding: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tile--tree .tile__name {
+  padding-left: 26px;
+}
+
+.xmas__tree,
+.xmas__star {
+  fill: var(--glyph-idle);
+  transition: fill 0.3s ease;
+}
+
+/* Off: unlit bulbs, the card colour showing through the grey tree. */
+.xmas__bauble {
+  fill: var(--card);
+  opacity: 0.55;
+}
+
+.xmas--on .xmas__tree {
+  fill: oklch(0.58 0.13 150);
+}
+
+.xmas--on .xmas__star {
+  fill: oklch(0.84 0.15 92);
+  filter: drop-shadow(0 0 1.5px oklch(0.84 0.15 92 / 0.9));
+}
+
+.xmas--on .xmas__bauble {
+  opacity: 1;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+.xmas--on .xmas__bauble--0 {
+  fill: oklch(0.63 0.21 27);
+}
+
+.xmas--on .xmas__bauble--1 {
+  fill: oklch(0.86 0.15 92);
+  animation-delay: -0.6s;
+}
+
+.xmas--on .xmas__bauble--2 {
+  fill: oklch(0.7 0.14 245);
+  animation-delay: -1.2s;
+}
+
+/* Switching on gives the tree a little wiggle, once. */
+.tile__tree--on .xmas {
+  animation: treeWiggle 0.5s ease-in-out;
+  transform-origin: 50% 90%;
+}
+
 /* ── tab bar ───────────────────────────────────────────────────────────────
    **Fixed to the viewport**, not part of the column flow: v4 makes it something
    a long room grid cannot scroll away, no matter how long the content is. Every
@@ -3446,6 +3513,30 @@ button {
   }
 }
 
+/* The baubles: opacity only, the tree must not change size in its corner. */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes treeWiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-9deg);
+  }
+  75% {
+    transform: rotate(9deg);
+  }
+}
+
 @keyframes popIn {
   from {
     opacity: 0;
@@ -3482,6 +3573,12 @@ button {
   .alarm-chip__face--triggered {
     animation: none;
     background: var(--alarm-triggered);
+  }
+
+  /* Lit stays lit — just no blinking. */
+  .xmas--on .xmas__bauble,
+  .tile__tree--on .xmas {
+    animation: none;
   }
 
   /* Same reasoning: the wait still has to show, so hold the dimmed end. */

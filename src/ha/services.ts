@@ -36,6 +36,20 @@ export function toggleInputBoolean(entityId: string, states: HassEntities): Serv
   };
 }
 
+/**
+ * Any on/off entity — the Christmas-tree plug. The service domain is the
+ * entity's own, so a plug HA "shows as" a light (`light.*`) works the same.
+ */
+export function toggleOnOff(entityId: string, states: HassEntities): ServiceCall {
+  const next = states[entityId]?.state === 'on' ? 'off' : 'on';
+  return {
+    domain: entityId.slice(0, entityId.indexOf('.')),
+    service: next === 'on' ? 'turn_on' : 'turn_off',
+    target: { entity_id: entityId },
+    optimistic: [{ entityId, state: next }],
+  };
+}
+
 /** Lights in a room: if any is on, turn them all off; else turn them all on. */
 export function toggleRoomLights(lightIds: string[], states: HassEntities): ServiceCall | null {
   if (lightIds.length === 0) return null;

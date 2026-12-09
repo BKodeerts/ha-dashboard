@@ -1,7 +1,8 @@
 import { useHass } from '../ha/HassProvider';
 import { formatHumidity, formatTemp } from '../ha/selectors';
-import { toggleClimate, toggleRoomLights } from '../ha/services';
-import type { Room } from '../ha/types';
+import { toggleClimate, toggleOnOff, toggleRoomLights } from '../ha/services';
+import type { Room, RoomTree } from '../ha/types';
+import { ChristmasTree } from '../ui/ChristmasTree';
 import { HaIcon } from '../ui/HaIcon';
 import { Icon } from '../ui/Icon';
 import { HVAC_ICONS } from '../ui/icons';
@@ -162,6 +163,39 @@ function GlyphView({ glyph, onOpenRoom }: { glyph: StateGlyph; onOpenRoom(): voi
   );
 }
 
+/**
+ * The Christmas-tree plug's toggle. It sits outside the three-glyph column on
+ * purpose: the column is capped by the tile's height and already full in a
+ * room with lights, a radio and an open window — the tree would either push
+ * out a warning or be pushed out itself. So it gets the top-left corner
+ * instead, in front of the room name, which shifts right to make room.
+ *
+ * Tap toggles the plug, hold opens HA's more-info for it, same as the AC.
+ */
+function TreeButton({ tree, roomName }: { tree: RoomTree; roomName: string }) {
+  const { entities, call } = useHass();
+  const longPress = useLongPress({
+    entityId: tree.entityId,
+    onClick: () => void call(toggleOnOff(tree.entityId, entities)),
+  });
+  return (
+    <button
+      type="button"
+      className={`tile__tree${tree.on ? ' tile__tree--on' : ''}`}
+      aria-label={`Kerstboom ${roomName} ${tree.on ? 'uit' : 'aan'}`}
+      aria-pressed={tree.on}
+      title={tree.name}
+      onPointerDown={longPress.onPointerDown}
+      onPointerMove={longPress.onPointerMove}
+      onPointerUp={longPress.onPointerUp}
+      onPointerCancel={longPress.onPointerCancel}
+      onClick={longPress.onClick}
+    >
+      <ChristmasTree on={tree.on} />
+    </button>
+  );
+}
+
 export function RoomTile({ room, onOpen }: { room: Room; onOpen(): void }) {
   const { entities, call, pending } = useHass();
 
@@ -176,7 +210,7 @@ export function RoomTile({ room, onOpen }: { room: Room; onOpen(): void }) {
   );
 
   return (
-    <div className="tile">
+    <div className={`tile${room.tree ? ' tile--tree' : ''}`}>
       <span className="tile__spine" style={{ background: room.tint }} />
       <HaIcon icon={room.icon} className="tile__glyph-bg" color={room.tint} />
 
@@ -189,6 +223,8 @@ export function RoomTile({ room, onOpen }: { room: Room; onOpen(): void }) {
           <GlyphView key={glyph.key} glyph={glyph} onOpenRoom={onOpen} />
         ))}
       </div>
+
+      {room.tree && <TreeButton tree={room.tree} roomName={room.name} />}
 
       <div
         className="tile__body"

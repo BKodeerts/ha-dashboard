@@ -58,6 +58,8 @@ interface MockRoom {
   motion?: { id: string; name: string; on: boolean };
   smoke?: { id: string; name: string; on: boolean };
   camera?: { id: string; name: string };
+  /** A plug named so the Christmas-tree auto-detect finds it. */
+  tree?: { id: string; name: string; on: boolean };
 }
 
 /**
@@ -197,6 +199,7 @@ const ROOMS: MockRoom[] = [
       { id: 'binary_sensor.living_tuindeur', name: 'Tuindeur', deviceClass: 'door', open: false, agoMin: 300 },
     ],
     motion: { id: 'binary_sensor.living_beweging', name: 'Beweging', on: true },
+    tree: { id: 'switch.living_kerstboom', name: 'Kerstboom', on: false },
   },
   {
     id: 'bureau',
@@ -407,6 +410,9 @@ function buildStates(globals: MockGlobals): HassEntities {
         ),
       );
     }
+    if (room.tree) {
+      add(entity(room.tree.id, room.tree.on ? 'on' : 'off', { friendly_name: room.tree.name }));
+    }
     if (room.motion) {
       add(
         entity(room.motion.id, room.motion.on ? 'on' : 'off', {
@@ -549,7 +555,8 @@ function buildRegistries(states: HassEntities): {
         r.camera?.id === entityId ||
         (r.openings ?? []).some((o) => o.id === entityId) ||
         r.motion?.id === entityId ||
-        r.smoke?.id === entityId,
+        r.smoke?.id === entityId ||
+        r.tree?.id === entityId,
     );
     return room?.id ?? null;
   };

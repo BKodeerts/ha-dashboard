@@ -107,6 +107,7 @@ export function bucketEntities(
     motion: [],
     smoke: [],
     cameras: [],
+    switches: [],
   };
 
   for (const entityId of entityIds) {
@@ -128,6 +129,9 @@ export function bucketEntities(
         break;
       case 'camera':
         bucket.cameras.push(entityId);
+        break;
+      case 'switch':
+        bucket.switches.push(entityId);
         break;
       case 'binary_sensor': {
         const deviceClass = deviceClassOf(entityId, states);

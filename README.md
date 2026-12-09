@@ -342,6 +342,24 @@ Anything past the third is only in the room card — in a room with a radio *and
 drops the AC glyph, and with it the setpoint, which is the trade the design makes on purpose: the
 exceptions matter more at a glance than the temperature the unit is holding.
 
+### The Christmas tree 🎄
+
+A room whose area holds a Christmas-tree plug gets a little tree **in front of its name** on the tile.
+Tap it to switch the plug; hold it for HA's more-info. Off, it's the idle grey of every other glyph;
+on, it turns green, the star lights up and the baubles twinkle (holding still under
+`prefers-reduced-motion`).
+
+It sits outside the three-glyph column on purpose. That column is capped by the tile's height and is
+already full in a room with lights, a radio and an open window, so the tree would either push out a
+warning or get pushed out itself.
+
+Which plug: the first `switch.*` in the area whose id or friendly name says *kerst*, *christmas*,
+*xmas*, *tree* or *boom*. If that guesses wrong, pick it in the card editor under **Kerstboom** (or set
+`christmasTree: switch.…` in the card's YAML); any entity with `turn_on`/`turn_off` works there.
+Either way, the tree shows on the tile of the **area the plug is assigned to in HA**. A plug in no
+area shows nowhere. Unplug the tree in January, or remove the switch from the area, and the icon goes
+with it.
+
 **Adding a device in HA and assigning it to an area is the only step needed for it to appear here.**
 Hidden, disabled and config/diagnostic entities are skipped. Areas with nothing to show are dropped.
 The app re-reads the registries when HA reports a registry change, so no reload is needed.

@@ -64,6 +64,14 @@ export interface DashboardConfig {
    */
   kioskEntity?: string;
   /**
+   * The plug the room tile shows as a Christmas-tree toggle. Left empty, the
+   * first `switch.*` whose id or name says kerst / christmas / xmas / tree /
+   * boom is picked. Either way the tree appears on the tile of the **area the
+   * plug is assigned to in HA** — a plug in no area shows nowhere. Any entity
+   * with `turn_on`/`turn_off` works here (a plug "shown as" a light too).
+   */
+  christmasTree?: string;
+  /**
    * Media player per area id, overriding the auto-pick (the first
    * `media_player.*` the area's registry happens to list — a TV can easily
    * beat a Sonos this way). Household-wide: set from the card's visual editor

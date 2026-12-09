@@ -159,6 +159,25 @@ function buildMedia(entityId: string, states: HassEntities): RoomMedia {
   return media;
 }
 
+/** Names that give a plug away as the Christmas tree: Dutch and English. */
+const TREE_HINT = /(kerst|christmas|xmas|x-mas|tree|boom)/i;
+
+/**
+ * The room's Christmas-tree plug, or `undefined`. A configured entity wins
+ * outright — and then only lands in the area it is assigned to, so auto-detect
+ * never adds a second tree elsewhere. Unconfigured, the first `switch.*` in
+ * the area whose id or friendly name matches `TREE_HINT`.
+ */
+function pickChristmasTree(
+  areaEntityIds: string[],
+  switches: string[],
+  states: HassEntities,
+  configured: string | undefined,
+): string | undefined {
+  if (configured) return areaEntityIds.includes(configured) ? configured : undefined;
+  return switches.find((id) => TREE_HINT.test(`${id} ${friendlyName(states, id)}`));
+}
+
 /**
  * The room list the home screen renders: favourites first, then the user's own
  * order within each group, each area resolved to its device buckets and readings.
@@ -173,7 +192,8 @@ export function buildRooms(
   const favourites = new Set(config.favouriteAreas);
 
   const rooms = registries.areas.map((area): Room => {
-    const entities = bucketEntities(areaEntities.get(area.area_id) ?? [], area, states);
+    const areaEntityIds = areaEntities.get(area.area_id) ?? [];
+    const entities = bucketEntities(areaEntityIds, area, states);
     const temperature = entities.temperature
       ? numericState(states[entities.temperature])
       : undefined;
@@ -198,6 +218,19 @@ export function buildRooms(
     if (humidity !== undefined) room.humidity = humidity;
     if (climateId) room.climate = buildClimate(climateId, states);
     if (mediaId) room.media = buildMedia(mediaId, states);
+    const treeId = pickChristmasTree(
+      areaEntityIds,
+      entities.switches,
+      states,
+      config.christmasTree,
+    );
+    if (treeId) {
+      room.tree = {
+        entityId: treeId,
+        name: friendlyName(states, treeId),
+        on: isOn(states[treeId]),
+      };
+    }
     return room;
   });
 

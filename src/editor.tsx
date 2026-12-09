@@ -414,6 +414,14 @@ function Editor({
   const mediaMaxVolume: NonNullable<ConfigLayer['mediaMaxVolume']> =
     (local.mediaMaxVolume as ConfigLayer['mediaMaxVolume']) ?? {};
 
+  const christmasTree = local.christmasTree as string | undefined;
+  /** Every `switch.*`, plus whatever is configured even if it is not one. */
+  const treeOptions = useMemo(() => {
+    const ids = Object.keys(states).filter((id) => id.startsWith('switch.'));
+    if (christmasTree && !ids.includes(christmasTree)) ids.push(christmasTree);
+    return ids.sort();
+  }, [states, christmasTree]);
+
   const patch = (next: ConfigLayer, options?: { immediate?: boolean }) => {
     localRef.current = mergeLayers(localRef.current as ConfigLayer, next) as LovelaceCardConfig;
     setLocal(localRef.current);
@@ -516,6 +524,31 @@ function Editor({
         {registries && areasWithMedia.length === 0 && (
           <div className="hdpe__note">geen kamers met media_player-entiteiten</div>
         )}
+      </section>
+
+      <section className="hdpe__section">
+        <h3 className="hdpe__title">Kerstboom</h3>
+        <label className="hdpe__field">
+          <span className="hdpe__field-label">Stekker</span>
+          <select
+            value={christmasTree ?? ''}
+            onChange={(event) =>
+              patch({ christmasTree: event.target.value || undefined }, { immediate: true })
+            }
+          >
+            <option value="">automatisch</option>
+            {treeOptions.map((id) => (
+              <option key={id} value={id}>
+                {entityLabel(states, id)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="hdpe__note">
+          Verschijnt als boompje voor de naam op de tegel van de kamer waar de stekker in HA aan
+          toegewezen is. Automatisch neemt de eerste <code>switch.*</code> met kerst, christmas, xmas,
+          tree of boom in de naam.
+        </div>
       </section>
 
       <section className="hdpe__section">
