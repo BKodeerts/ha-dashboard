@@ -371,5 +371,5 @@ window.customCards ??= [];
 window.customCards.push({
   type: 'ha-dashboard-panel',
   name: 'HA Dashboard',
-  description: 'Het volledige mobile-first dashboard als één kaart, met een visuele editor voor stroom, auto en media.',
+  description: 'Het volledige mobile-first dashboard als één kaart, met een visuele editor voor kamers, media en energie.',
 });

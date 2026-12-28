@@ -65,18 +65,26 @@ export interface DashboardConfig {
   kioskEntity?: string;
   /**
    * v9: the Christmas tree — a string of lights in a plain on/off smart plug,
-   * and the area it stands in. Card YAML only, on purpose: which spare plug
+   * and the area it stands in. Card config only, on purpose: which spare plug
    * the tree hangs off this year is a household fact, not a per-account
-   * preference, so there is no settings UI for it. Absent, empty, or naming
+   * preference, so it is in the card editor but not in the in-app settings. Absent, empty, or naming
    * an entity HA doesn't have: nothing is shown. See `ha/christmasTree.ts`.
    */
   christmasTree?: ChristmasTreeConfig;
   /**
+   * Household choices per room, keyed by area id: which player the room card
+   * shows, how loud its slider goes, and its presets. Card YAML only. Read it
+   * through `roomMedia` below rather than directly — that also covers the
+   * three pre-`rooms` maps further down.
+   */
+  rooms: Record<string, RoomConfig | null | undefined>;
+  /**
+   * Superseded by `rooms.<area>.player`; still read, and folded into `rooms` by
+   * the card editor on the first edit (see `config/cardConfig.ts`).
+   *
    * Media player per area id, overriding the auto-pick (the first
    * `media_player.*` the area's registry happens to list — a TV can easily
-   * beat a Sonos this way). Household-wide: set from the card's visual editor
-   * ("Media per kamer"), not the in-app settings view. `undefined` for a room
-   * clears the override.
+   * beat a Sonos this way).
    */
   mediaEntity: Record<string, string | undefined>;
   power: {
@@ -119,9 +127,11 @@ export interface DashboardConfig {
     battery?: string;
     range?: string;
   };
-  /** Radio presets per media_player entity id. */
+  /** Superseded by `rooms.<area>.presets`. Radio presets per media_player entity id. */
   mediaPresets: Record<string, MediaPreset[]>;
   /**
+   * Superseded by `rooms.<area>.maxVolume`.
+   *
    * Caps the volume slider's usable range per media_player entity id, in
    * percent — a speaker that is plenty loud at 20 shouldn't spend the rest of
    * the track on volume nobody uses. The slider still shows and sends the
@@ -138,6 +148,15 @@ export interface ChristmasTreeConfig {
   entity?: string;
   /** Area id (or area name) of the room the tree stands in. Defaults to `living`. */
   area?: string;
+}
+
+/** One room's block under `rooms:`. Everything left out falls back to auto. */
+export interface RoomConfig {
+  /** The `media_player.*` on the room card; default: the area's first one. */
+  player?: string;
+  /** Top of the volume slider, in percent; default 100. */
+  maxVolume?: number;
+  presets?: MediaPreset[];
 }
 
 export interface MediaPreset {
@@ -213,6 +232,7 @@ export const DEFAULT_CONFIG: DashboardConfig = {
   tracked: [],
   areaTint: {},
   roomOrder: [],
+  rooms: {},
   mediaEntity: {},
   theme: 'auto',
   palette: 'ha',
@@ -250,6 +270,7 @@ export function mergeConfig(
     ...base,
     ...patch,
     areaTint: { ...base.areaTint, ...(patch.areaTint ?? {}) },
+    rooms: { ...base.rooms, ...(patch.rooms ?? {}) },
     mediaEntity: { ...base.mediaEntity, ...(patch.mediaEntity ?? {}) },
     power: { ...base.power, ...(patch.power ?? {}) },
     car: { ...base.car, ...(patch.car ?? {}) },
@@ -261,7 +282,7 @@ export function mergeConfig(
 /**
  * Merges two layers into one, keeping it a layer — the nested objects merge, but
  * nothing absent on both sides is invented. This is what a settings tap does to
- * your account's layer, and what the card's visual editor does to its own YAML.
+ * your account's layer.
  */
 export function mergeLayers(base: ConfigLayer, patch: ConfigLayer): ConfigLayer {
   const next: ConfigLayer = { ...base, ...patch };
@@ -278,6 +299,26 @@ export function mergeLayers(base: ConfigLayer, patch: ConfigLayer): ConfigLayer 
     next.mediaMaxVolume = { ...base.mediaMaxVolume, ...patch.mediaMaxVolume };
   }
   return next;
+}
+
+/**
+ * What a room card plays and how, with every fallback applied: the room's own
+ * block, then the pre-`rooms` maps, then the area's first player at full range.
+ */
+export function roomMedia(
+  config: Pick<ConfigLayer, 'rooms' | 'mediaEntity' | 'mediaPresets' | 'mediaMaxVolume'>,
+  areaId: string,
+  autoPlayer: string | undefined,
+): { player?: string; maxVolume?: number; presets: MediaPreset[] } {
+  const room = config.rooms?.[areaId];
+  const player = room?.player || config.mediaEntity?.[areaId] || autoPlayer;
+  if (!player) return { presets: [] };
+  const maxVolume = room?.maxVolume ?? config.mediaMaxVolume?.[player];
+  return {
+    player,
+    presets: room?.presets ?? config.mediaPresets?.[player] ?? [],
+    ...(maxVolume ? { maxVolume: Math.max(1, Math.min(100, maxVolume)) } : {}),
+  };
 }
 
 const firstEntityOfDomain = (states: HassEntities, domain: string): string | undefined =>
@@ -326,7 +367,9 @@ function derivePower(
   if (solar) next.solar = solar;
   if (consumption) next.consumption = consumption;
   if (grid) next.grid = grid;
-  if (power.devices) next.devices = power.devices;
+  // An empty list is what clearing the last device used to leave behind; it
+  // means "not set", not "track nothing".
+  if (power.devices?.length) next.devices = power.devices;
   return next;
 }
 

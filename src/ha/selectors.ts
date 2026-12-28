@@ -2,6 +2,7 @@ import {
   MAX_TRACKED,
   normalizePowerDevice,
   personEntities,
+  roomMedia,
   type DashboardConfig,
 } from '../config/config';
 import type { EnergyPrefs } from './energyPrefs';
@@ -181,7 +182,7 @@ export function buildRooms(
 
     const lights = entities.lights.map((id) => buildLight(id, area.name, states));
     const climateId = entities.climate[0];
-    const mediaId = config.mediaEntity[area.area_id] ?? entities.mediaPlayers[0];
+    const mediaId = roomMedia(config, area.area_id, entities.mediaPlayers[0]).player;
 
     const room: Room = {
       id: area.area_id,
