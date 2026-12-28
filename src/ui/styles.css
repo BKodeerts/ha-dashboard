@@ -1398,15 +1398,6 @@ button {
   flex: 1 1 auto;
 }
 
-.snow-slot--stale {
-  margin-bottom: 12px;
-  break-inside: avoid;
-}
-
-.snow-slot--stale > .stale__area {
-  margin-bottom: 0;
-}
-
 .app[data-festive] .solar-now,
 .app[data-festive] .device-trend,
 .app[data-festive] .tabbar__inner {
@@ -3144,15 +3135,22 @@ button {
 
 /* ── Netwerk ──────────────────────────────────────────────────────────── */
 /* v7: one card per area, spined in the area's tint like a room tile. From
-   760px the cards flow into two CSS columns — not a grid, which would leave
-   a gap beside a short card whose row-mate is taller. */
+   760px the view deals the cards into two columns (`dealColumns` in
+   NetworkView) — not a grid, which would leave a gap beside a short card
+   whose row-mate is taller. */
 
 .stale {
-  column-gap: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
 }
 
-.app[data-split] .stale {
-  column-count: 2;
+.stale__column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .stale__area {
@@ -3160,12 +3158,9 @@ button {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  margin-bottom: 12px;
   padding: 14px 16px 4px 20px;
   border-radius: 24px;
   background: var(--card);
-  break-inside: avoid;
 }
 
 .stale__spine {
@@ -3254,7 +3249,6 @@ button {
 }
 
 .stale__foot {
-  margin-top: -12px;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.04em;
