@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { roomMedia } from '../../config/config';
 import { useHass } from '../../ha/HassProvider';
 import { fetchSparkline, seriesRange, sparklinePoints } from '../../ha/history';
 import { openMoreInfo } from '../../ha/moreInfo';
@@ -511,11 +512,10 @@ function VolumeRow({ entityId, volume, max }: { entityId: string; volume: number
   );
 }
 
-function MediaRow({ media }: { media: RoomMedia }) {
+function MediaRow({ areaId, media }: { areaId: string; media: RoomMedia }) {
   const { entities, config, call } = useHass();
   const { entityId, playing, station, volume } = media;
-  const presets = config.mediaPresets[entityId] ?? [];
-  const maxVolume = config.mediaMaxVolume[entityId] ?? 100;
+  const { presets, maxVolume = 100 } = roomMedia(config, areaId, entityId);
   const longPress = useLongPress({ entityId });
 
   return (
@@ -620,7 +620,7 @@ export function RoomSheet({ room, onClose }: { room: Room; onClose(): void }) {
       {tree && <ChristmasTreeCard tree={tree} />}
 
       {room.climate && <ClimateRow climate={room.climate} />}
-      {room.media && <MediaRow media={room.media} />}
+      {room.media && <MediaRow areaId={room.id} media={room.media} />}
     </Sheet>
   );
 }

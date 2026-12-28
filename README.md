@@ -283,41 +283,38 @@ same one-time step as the card's own resource.
 ## Editing it visually
 
 The card in the snippet above (`type: custom:ha-dashboard-panel`) is a normal Lovelace card: press
-**Edit Dashboard**, click the card, and "Edit card" opens with a GUI tab instead of raw YAML. It
-covers the household-wide settings that have no auto-detected default and used to require
-hand-written YAML — media presets, the "apparaten nu" noise floor, and which media player
-each room's card shows ("media per kamer") — because those are the ones a household actually changes
-from time to time, not a config editor for every key.
+**Edit Dashboard**, click the card, and "Edit card" opens with a GUI tab. It covers every
+household-wide setting, in four folding sections, so there is normally no YAML to write at all:
 
-**Which power sensors are which is deliberately not in the editor.** `power.solar`/`.consumption`/
-`.grid` are already auto-detected from any `device_class: power` sensor (see the derived-defaults
-table below) — adding pickers for them would just be asking you to re-enter what the app already found
-on its own. If the auto-detection ever guesses wrong for your setup, override it in the card's "Edit
-as YAML" tab, the same as any key the GUI doesn't cover.
+| Section | What's in it |
+| --- | --- |
+| **Media per kamer** | One block per room with a media player: which player, maximum volume, presets. A preset can be picked from HA's own media browser (for players that support browsing) or typed in |
+| **Energie** | The devices the trend chart tracks, the "apparaten nu" noise floor, and overrides for solar / consumption / grid |
+| **Algemeen** | Favourite rooms to start from, alarm, weather, kiosk switch, the Netwerk tab's sensor, recorder retention |
+| **Kerstboom** | The plug the tree hangs off, and its room |
 
-The editor does carry the trend chart's tracked-devices list — `power.devices` — but only as a pick
-from Settings → Dashboards → Energy's own "Individual devices" list, not any sensor in the house: a
-device has to be added there first before the editor can offer it here. Left empty, the trend chart
-still follows that HA list wholesale, sorted by current draw; pick a subset to track a different (or
-differently ordered) set on the chart specifically — an explicit list is never re-sorted by live
-wattage there. Naming a sensor that was never added to HA's Energy config still works, just not from
-the editor — write it into the card's own YAML by hand.
+Everything is optional. A field left empty is detected automatically, and the text under it says what
+is being picked right now, so you only fill in what the detection gets wrong. The form is HA's own
+(`ha-form`), so the pickers, drag handles and dialogs look and behave like those of any built-in card.
 
-`power.devices` only curates the trend chart, though — it has nothing to do with "apparaten nu". That
-list is simply every entity in HA's own "Individual devices" list that is actually drawing power right
-now, `power.minWatts`-filtered, whether or not it's one of the devices tracked for the graph: leaving a
-TV plug's day-shape off the chart does not also hide it from "apparaten nu" while it's genuinely on.
-(A household with no Energy dashboard configured at all falls back to the tracked list there instead,
-so the app still has something to show.)
+**What it writes.** Only what you chose, in a fixed order. The first change you make in the editor also
+tidies the rest of the card's YAML: `mediaEntity`, `mediaPresets` and `mediaMaxVolume` fold into
+`rooms` (see "Configuration"), empty leftovers go, and so do `car`, `theme` and `palette`, which
+nothing reads any more. Just opening the editor changes nothing. Presets of a player that no room uses
+have no room to move to and stay under `mediaPresets`.
 
-Each row also has a name field, for when the entity's own friendly name is too long for the row —
-"TV" instead of "TV power". Left blank, the entity's own name is used, same as before. There is no
-icon override anywhere: the row already shows whatever icon the entity itself carries in Home
-Assistant, in place of the generic bolt, whenever it has one.
+**Devices in the chart.** The picker offers Settings → Dashboards → Energy's own "Individual devices";
+a device has to be added there first. With none chosen, the chart follows that whole list, sorted by
+current draw; choose some and it shows exactly those, in your order. The optional shorter name is for
+when the entity's own name is too long for the row, "TV" instead of "TV power". The icon is always the
+entity's own.
 
-Everything else (`favouriteAreas`, `theme`, tints, …) is either better set from the in-app Settings
-view (it is personal, per account) or still just plain YAML in the card's "Edit as YAML" tab if you
-want a household-wide starting point for it.
+This only curates the trend chart. "Apparaten nu" is simply every entity in HA's "Individual devices"
+list that is drawing power right now, filtered by `power.minWatts`, whether or not the chart tracks it.
+(A household with no Energy dashboard configured at all falls back to the tracked list there instead.)
+
+Personal things (room order, tints, who you follow) are set per account in the in-app Settings view.
+`roomOrder`, `areaTint` and `tracked` still work in the card's YAML as a household-wide starting point.
 
 The editor only exists for the Lovelace card — `panel_custom` has no such hook, so a panel-mounted
 install keeps editing `config:` by hand in `configuration.yaml`.
@@ -461,8 +458,6 @@ Everything that is left blank is derived from the state machine on first run:
 | `favouriteAreas` | `string[]` | first five areas that have a light, climate or media player |
 | `areaTint` | `Record<areaId, string>` | the handoff's nine tints by area name, then a cycling palette |
 | `roomOrder` | `string[]` | area registry order (favourites always sort first) |
-| `theme` | `'auto' \| 'light' \| 'dark'` | `auto` — follows Home Assistant's own light/dark setting |
-| `palette` | `'ha' \| 'design'` | `ha` — surfaces and text come from HA's active theme, see below |
 | `tracked` | `string[]` | the first other `person.*` found, capped at one |
 | `alarmEntity` | `string` | first `alarm_control_panel.*` |
 | `weatherEntity` | `string` | first `weather.*` |
@@ -471,18 +466,32 @@ Everything that is left blank is derived from the state machine on first run:
 | `power.solar` / `.consumption` / `.grid` | `string` | `energy/get_prefs`' solar source for `.solar`; otherwise a `device_class: power` sensor matched by name |
 | `power.devices` | `(string \| {entityId, name?})[]` | Curates the *trend chart* only — Settings → Dashboards → Energy's "Individual devices", read live over `energy/get_prefs`, sorted by current draw. Set explicitly, the chart shows exactly that list in that order, at every wattage; `name` overrides the entity's own friendly name. Doesn't affect "apparaten nu" — that always reads the full HA list |
 | `power.minWatts` | `number` | `0` — loads reading under this many watts (or reading exactly 0) drop off "Apparaten nu"; the trend chart ignores it |
-| `mediaPresets` | `Record<playerId, {name, media_content_id, media_content_type}[]>` | none — the preset row is hidden |
+| `kioskEntity` | `string` | `input_boolean.kiosk_mode` — what the "Kioskmodus" switch in Instellingen flips |
+| `rooms.<areaId>.player` | `string` | the area's first `media_player.*` |
+| `rooms.<areaId>.maxVolume` | `number` | `100` — the top of the room card's volume slider, in percent |
+| `rooms.<areaId>.presets` | `{name, media_content_id, media_content_type}[]` | none — the preset row is hidden |
 | `christmasTree.entity` | `string` | none — no tree anywhere. The plug the tree's lights hang off: any on/off entity (`switch.*`, `light.*`, `input_boolean.*`). Hidden too when HA doesn't know the entity |
 | `christmasTree.area` | `string` | `living` — area id (or area name) of the room the tree stands in |
 
-The keys the in-app settings view does not expose — power, media presets, and media per
-kamer — are household-wide, and are set on the card itself. Media presets, `power.devices`,
-`power.minWatts` and media per kamer have a GUI for that ("Editing it visually" above); `power.solar`/
-`.consumption`/`.grid` are auto-detected and only need touching if that guess is wrong, by hand in the
-card's YAML (or the `panel_custom` snippet's `config:` block, for a panel-mounted install):
+The household-wide keys are set on the card itself, through the visual editor above or by hand (or in
+the `panel_custom` snippet's `config:` block, for a panel-mounted install). A complete example, of
+which you need only the parts you want to change:
 
 ```yaml
 type: custom:ha-dashboard-panel
+rooms:
+  living:                              # area id
+    player: media_player.living_sonos  # default: the area's first player
+    maxVolume: 40
+    presets:
+      - name: Studio Brussel
+        media_content_id: https://…/stubru.mp3
+        media_content_type: music
+      - name: Klara
+        media_content_id: https://…/klara.mp3
+        media_content_type: music
+  keuken:
+    maxVolume: 25
 power:
   solar: sensor.zonnepanelen_vermogen
   consumption: sensor.verbruik_vermogen
@@ -490,24 +499,17 @@ power:
     - sensor.vaatwasser_vermogen
     - entityId: sensor.wasmachine_vermogen
       name: Wasmachine
-    - sensor.droogkast_vermogen
-mediaEntity:
-  living: media_player.living_sonos
-mediaPresets:
-  media_player.living_radio:
-    - name: Studio Brussel
-      media_content_type: music
-      media_content_id: https://…/stubru.mp3
-    - name: Klara
-      media_content_type: music
-      media_content_id: https://…/klara.mp3
 ```
+
+**Older YAML keeps working.** `mediaEntity` (player per area) and `mediaPresets` / `mediaMaxVolume` (both
+per player) are still read; where a room has its own block under `rooms`, that wins per key. The editor
+converts them on the first change you make there; a `panel_custom` install can move them by hand.
 
 ### The Christmas tree (v9)
 
 [`design_handoff_ha_dashboard_v9/`](design_handoff_ha_dashboard_v9/) adds a seasonal toggle for a
-string of lights in a smart plug. It is **YAML only** — which spare plug the tree is in this year is a
-household fact, so there is no settings UI for it:
+string of lights in a smart plug. Which spare plug the tree is in this year is a household fact, so it
+is set on the card (editor section **Kerstboom**, or YAML), not in the in-app settings:
 
 ```yaml
 type: custom:ha-dashboard-panel
