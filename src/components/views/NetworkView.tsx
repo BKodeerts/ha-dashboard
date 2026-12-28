@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLayout } from '../../app/layout';
 import { useHass } from '../../ha/HassProvider';
 import { fetchLastKnown, type LastKnown } from '../../ha/history';
 import { formatNumber } from '../../ha/selectors';
@@ -42,6 +43,27 @@ function groupByArea(stale: StaleDevice[], tints: Record<string, string>): AreaG
     group.devices.push(device);
   }
   return [...groups.values()];
+}
+
+/**
+ * Deals the cards into columns, each to whichever is shortest so far, so the
+ * longest-silent areas head every column and no card leaves a gap beside a
+ * taller neighbour. Done here rather than with CSS `column-count`: Chrome
+ * stops balancing those once a card carries its snow cap, and piles every
+ * card into the first column.
+ */
+function dealColumns<T extends { devices: unknown[] }>(groups: T[], count: number): T[][] {
+  const columns = Array.from({ length: Math.min(count, groups.length) }, () => ({
+    height: 0,
+    groups: [] as T[],
+  }));
+  for (const group of groups) {
+    const shortest = columns.reduce((a, b) => (b.height < a.height ? b : a));
+    shortest.groups.push(group);
+    // Rows are one height; a card's head plus the gap below it is about one more.
+    shortest.height += group.devices.length + 1;
+  }
+  return columns.map((column) => column.groups);
 }
 
 /**
@@ -137,12 +159,13 @@ function StaleRow({ device }: { device: StaleDevice }) {
  * the way the room tiles do. Amber marks what needs a look: silent for over
  * 48 h, or a battery under 15% that is likely to be the next one.
  *
- * From 760px the cards flow into two CSS columns rather than a grid, so a
- * one-device area never leaves a gap beside a taller neighbour.
+ * From 760px the cards sit in two columns; a single area takes the full width.
  */
 export function NetworkView({ stale }: { stale: StaleDevice[] }) {
   const { config } = useHass();
-  const groups = groupByArea(stale, config.areaTint);
+  const { split } = useLayout();
+  // The index picks each card's snow shape, so neighbours don't match.
+  const groups = groupByArea(stale, config.areaTint).map((group, index) => ({ ...group, index }));
   const festive = useFestive();
 
   return (
@@ -159,37 +182,41 @@ export function NetworkView({ stale }: { stale: StaleDevice[] }) {
       {stale.length > 0 && (
         <>
           <div className="stale">
-            {groups.map((group, index) => {
-              const card = (
-              <section className="stale__area" key={group.key}>
-                <span
-                  className="stale__spine"
-                  style={group.tint ? { background: group.tint } : undefined}
-                />
-                <div className="stale__head">
-                  <span className="stale__area-name">{group.name}</span>
-                  <span className="stale__count mono">
-                    {group.devices.length === 1
-                      ? '1 apparaat'
-                      : `${group.devices.length} apparaten`}
-                  </span>
-                </div>
-                {group.devices.map((device) => (
-                  <StaleRow key={device.key} device={device} />
-                ))}
-              </section>
-              );
-              // The card clips its spine's corners, so the snow sits on a
-              // wrapper that carries the card's place in the columns instead.
-              return festive ? (
-                <div className="snow-slot snow-slot--stale" key={group.key}>
-                  <SnowCap index={index + 9} />
-                  {card}
-                </div>
-              ) : (
-                card
-              );
-            })}
+            {dealColumns(groups, split ? 2 : 1).map((column, columnIndex) => (
+              <div className="stale__column" key={columnIndex}>
+                {column.map((group) => {
+                  const card = (
+                    <section className="stale__area" key={group.key}>
+                      <span
+                        className="stale__spine"
+                        style={group.tint ? { background: group.tint } : undefined}
+                      />
+                      <div className="stale__head">
+                        <span className="stale__area-name">{group.name}</span>
+                        <span className="stale__count mono">
+                          {group.devices.length === 1
+                            ? '1 apparaat'
+                            : `${group.devices.length} apparaten`}
+                        </span>
+                      </div>
+                      {group.devices.map((device) => (
+                        <StaleRow key={device.key} device={device} />
+                      ))}
+                    </section>
+                  );
+                  // The card clips its spine's corners, so the snow sits on a
+                  // wrapper that takes the card's place in the column instead.
+                  return festive ? (
+                    <div className="snow-slot" key={group.key}>
+                      <SnowCap index={group.index + 9} />
+                      {card}
+                    </div>
+                  ) : (
+                    card
+                  );
+                })}
+              </div>
+            ))}
           </div>
 
           <div className="stale__foot">amber = meer dan 48 u stil, of batterij onder 15%</div>
